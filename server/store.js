@@ -30,7 +30,7 @@ export class MemoryStore {
 }
 
 const SCHEMA = `
-CREATE TABLE IF NOT EXISTS scores (
+CREATE TABLE IF NOT EXISTS bluehop_scores (
   id          BIGSERIAL PRIMARY KEY,
   name        TEXT        NOT NULL CHECK (char_length(name) BETWEEN 1 AND 16),
   level       SMALLINT    NOT NULL CHECK (level IN (1, 2)),
@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS scores (
   stars       SMALLINT    NOT NULL CHECK (stars BETWEEN 1 AND 3),
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS scores_player_level ON scores (lower(name), level, score DESC, created_at);
+CREATE INDEX IF NOT EXISTS bluehop_scores_player_level ON bluehop_scores (lower(name), level, score DESC, created_at);
 `;
 
 export async function createPgStore(connectionString, ssl) {
@@ -47,12 +47,12 @@ export async function createPgStore(connectionString, ssl) {
   await pool.query(SCHEMA);
   return {
     async insert({ name, level, score, stars }) {
-      await pool.query('INSERT INTO scores (name, level, score, stars) VALUES ($1, $2, $3, $4)', [name, level, score, stars]);
+      await pool.query('INSERT INTO bluehop_scores (name, level, score, stars) VALUES ($1, $2, $3, $4)', [name, level, score, stars]);
     },
     async best() {
       const { rows } = await pool.query(
         `SELECT DISTINCT ON (lower(name), level) name, level, score, stars, created_at
-           FROM scores
+           FROM bluehop_scores
           ORDER BY lower(name), level, score DESC, created_at ASC`,
       );
       return rows;

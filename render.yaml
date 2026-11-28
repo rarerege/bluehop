@@ -1,6 +1,10 @@
 # Render Blueprint for the BlueHop shared leaderboard.
 # In the Render dashboard: New → Blueprint → pick this repository → Apply.
-# It creates a free Postgres database and a free Node web service connected to it.
+# It creates one free Node web service. Scores go in the table `bluehop_scores`
+# (created automatically) inside an EXISTING Postgres database — Render allows only one
+# free database per account, so BlueHop shares it and touches no other table.
+# When applying, Render asks for LEADERBOARD_DATABASE_URL: paste that database's
+# *Internal* Database URL (Database → Connect → Internal). Use the same region.
 #
 # Free-tier notes: the web service sleeps after 15 minutes without traffic (first request
 # then takes about a minute), and a free Postgres database expires 30 days after creation
@@ -17,17 +21,8 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: LEADERBOARD_DATABASE_URL
-        fromDatabase:
-          name: bluehop-db
-          property: connectionString
+        sync: false # entered in the dashboard; never stored in the repository
       - key: ALLOWED_ORIGINS
         value: https://rarerege.github.io,http://localhost:5173
       - key: NODE_VERSION
         value: "22"
-
-databases:
-  - name: bluehop-db
-    plan: free
-    databaseName: bluehop
-    user: bluehop
-    ipAllowList: [] # only reachable from Render services, not from the internet

@@ -6,7 +6,7 @@
  *   LEADERBOARD_DATABASE_URL  Render Postgres connection string; without it scores are kept in memory.
  *                    (Deliberately NOT the common DATABASE_URL, so a machine-wide variable from
  *                    another project can never point this server at someone else's database.)
- *   PGSSL            "true" if the database needs SSL (external connections)
+ *   PGSSL            "true" to force SSL (switched on automatically for Render external URLs)
  *   ALLOWED_ORIGINS  comma-separated sites allowed to call the API
  */
 
@@ -22,7 +22,9 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'https://rarerege.github.
 const dbUrl = process.env.LEADERBOARD_DATABASE_URL;
 let store;
 if (dbUrl) {
-  store = await createPgStore(dbUrl, process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : undefined);
+  // Render's *external* URLs (host ends in .render.com) need SSL; internal ones do not.
+  const needSsl = process.env.PGSSL === 'true' || /@[^/]*\.render\.com[:/]/.test(dbUrl);
+  store = await createPgStore(dbUrl, needSsl ? { rejectUnauthorized: false } : undefined);
   console.log('[leaderboard] using Postgres');
 } else {
   store = new MemoryStore();

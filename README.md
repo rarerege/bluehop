@@ -52,8 +52,8 @@ Everyone who opens BlueHop sees the same live leaderboard: a top 5 on the main m
 **Leaderboard** screen (Overall = best Level 1 + best Level 2, plus a tab per level). Players type a
 nickname on a level's end card and press **Submit**.
 
-It is served by the small API in [`server/`](server) (Node, no framework) backed by **Render
-Postgres**:
+It is served by the small API in [`server/`](server) (Node, no framework), which keeps scores in a
+table called `bluehop_scores` in **Render Postgres**:
 
 | Endpoint | Purpose |
 |---|---|
@@ -69,10 +69,16 @@ each IP can submit at most 20 times per 10 minutes. Only `https://rarerege.githu
 
 **One-time setup:**
 
-1. In the Render dashboard: **New → Blueprint**, pick this repository, **Apply**. [`render.yaml`](render.yaml)
-   creates a free Postgres database (`bluehop-db`) and a free web service (`bluehop-leaderboard`).
-2. Copy the web service's URL (e.g. `https://bluehop-leaderboard.onrender.com`).
-3. In GitHub: **Settings → Secrets and variables → Actions → Variables**, add
+Render allows only one free Postgres database per account, so BlueHop **shares an existing one**:
+it creates and uses only its own table, `bluehop_scores`, and touches nothing else.
+
+1. In the Render dashboard: **New → Blueprint**, pick this repository. [`render.yaml`](render.yaml)
+   creates one free web service (`bluehop-leaderboard`).
+2. When it asks for `LEADERBOARD_DATABASE_URL`, paste the existing database's **Internal Database
+   URL** (Database → Connect). If the database is in a different region from the service, use the
+   **External** URL instead (SSL is switched on automatically). Then **Apply**.
+3. Copy the web service's URL (e.g. `https://bluehop-leaderboard.onrender.com`).
+4. In GitHub: **Settings → Secrets and variables → Actions → Variables**, add
    `LEADERBOARD_URL` = that URL, then re-run the Pages deploy. (Without it the board says "not connected".)
 
 **Free-tier caveats:** the free web service sleeps after 15 minutes without visitors — the first
@@ -131,7 +137,7 @@ src/
   audio/      procedural Web Audio sound effects and music (no audio files)
   tests/      Vitest (engine, levels, leaderboard rules + API end-to-end)
 server/       leaderboard API for Render: rules.js, store.js (Postgres / in-memory), app.js, index.js
-render.yaml   Render Blueprint: free web service + free Postgres
+render.yaml   Render Blueprint: free web service (uses an existing Postgres)
 ```
 
 **Rule:** the rules of each level live in pure, tested modules (`src/sim`, `src/game/stack/model.ts`,
