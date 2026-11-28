@@ -4,7 +4,7 @@
 # (created automatically) inside an EXISTING Postgres database — Render allows only one
 # free database per account, so BlueHop shares it and touches no other table.
 # When applying, Render asks for LEADERBOARD_DATABASE_URL: paste that database's
-# *Internal* Database URL (Database → Connect → Internal). Use the same region.
+# *Internal* Database URL (Database → Connect → Internal). The service is in Ohio, like the database.
 #
 # Free-tier notes: the web service sleeps after 15 minutes without traffic (first request
 # then takes about a minute), and a free Postgres database expires 30 days after creation
@@ -15,6 +15,7 @@ services:
     name: bluehop-leaderboard
     runtime: node
     plan: free
+    region: ohio # same region as the shared database, so its Internal URL works
     rootDir: server
     buildCommand: npm ci
     startCommand: node index.js
