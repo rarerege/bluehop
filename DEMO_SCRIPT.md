@@ -8,6 +8,8 @@ marked *(optional)* can be cut to fit a 5–6 minute slot.
 ## Before the class (2 minutes)
 
 - Open **https://rarerege.github.io/bluehop/** on the projector laptop and refresh once.
+- **At least a minute before you start**, make sure the menu's *Live leaderboard* panel says
+  **● Live** — the free server sleeps when idle and takes up to a minute to wake.
 - Press **F** for fullscreen. Turn sound on (speaker icon); music off (Settings) so you can talk.
 - Have your phone ready on the same page in case the laptop has trouble.
 
@@ -26,7 +28,8 @@ marked *(optional)* can be cut to fit a 5–6 minute slot.
 **[Click "Scan to play", leave the QR code up for ~10 seconds, press Esc.]**
 
 > "There are two levels. The first is about *how a piconet is formed*. The second is about the
-> *protocol stack* — which layers an app actually uses."
+> *protocol stack* — which layers an app actually uses. Under the buttons is a live leaderboard —
+> finish a level, type a nickname, and your score shows up here for everyone."
 
 ---
 
@@ -212,6 +215,10 @@ marked *(optional)* can be cut to fit a 5–6 minute slot.
 
 > "And that's the stack: chip at the bottom, HCI in the middle, L2CAP as the hub for all data,
 > voice going around it on SCO."
+
+**[Type a nickname in "Shared leaderboard" and press Submit. Then View leaderboard.]**
+
+> "And the score is on the shared board — anyone who opens the game sees it, live."
 
 ---
 

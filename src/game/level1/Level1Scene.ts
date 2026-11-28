@@ -12,6 +12,7 @@ import { icons } from '../../ui/icons';
 import { showEndCard, showPause, showTutorial, type OverlayHandle } from '../../ui/overlays';
 import { FloatLabels, ParticleFx, Shake } from '../fx';
 import { amBits, formatBdAddr, pmHex } from './format';
+import { submitScoreForm } from '../../ui/leaderboard';
 import { drawIcon, GADGETS, PICONET_B, type Gadget } from './gadgets';
 import { IDEAL_TIME_TO_7_S, scoreLevel1 } from './scoring';
 import { LEVEL1_TUTORIAL } from './tutorial';
@@ -982,6 +983,7 @@ export class Level1Scene extends Scene {
         ['Ideal time to 7', `${IDEAL_TIME_TO_7_S.toFixed(2)} s`],
       ],
       badges,
+      extra: submitScoreForm({ level: 1, score: sc.total, stars: sc.stars, audio: this.ctx.audio, onView: () => this.ctx.navigate('/board') }),
       learned: [
         'A piconet is one master plus up to 7 active slaves. Each active slave has a 3-bit Active Member Address (AM_ADDR 001–111; 000 is broadcast).',
         'More devices can stay synchronised but parked: they give up the AM_ADDR and hold an 8-bit Parked Member Address (up to 255 parked).',

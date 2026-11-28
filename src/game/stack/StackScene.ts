@@ -19,6 +19,7 @@ import {
   type LayerId,
 } from './model';
 import { STACK_TUTORIAL } from './tutorial';
+import { submitScoreForm } from '../../ui/leaderboard';
 
 /**
  * Level 2 — "Stack Builder".
@@ -559,6 +560,7 @@ export class StackScene extends Scene {
         ['Questions right', `${this.quizCorrect} / ${QUIZ.length}`],
       ],
       badges,
+      extra: submitScoreForm({ level: 2, score: r.score, stars: r.stars, audio: this.ctx.audio, onView: () => this.ctx.navigate('/board') }),
       learned: [
         'The Bluetooth chip (controller) holds the Radio, the Baseband and the Link Manager (LMP). Everything above the Host Controller Interface (HCI) is host software.',
         'Voice skips L2CAP: audio goes straight to the Baseband on a reserved SCO link. All data goes through L2CAP over ACL links.',

@@ -19,6 +19,8 @@ import { LevelSelectScene } from './game/LevelSelectScene';
 import { Level1Scene } from './game/level1/Level1Scene';
 import { StackScene } from './game/stack/StackScene';
 import { LeaderboardScene } from './game/LeaderboardScene';
+import { BoardScene } from './game/BoardScene';
+import { warmUp } from './app/leaderboardApi';
 import { closeTopModal, isModalOpen } from './ui/Modal';
 import { openSettingsPanel } from './ui/SettingsPanel';
 import { openQrCard } from './ui/QrCard';
@@ -38,6 +40,8 @@ function pickResolution(): number {
 }
 
 async function boot(): Promise<void> {
+  // Start waking the free-tier leaderboard server as early as possible.
+  warmUp();
   const settings = new SettingsStore();
 
   const app = new Application();
@@ -110,6 +114,7 @@ async function boot(): Promise<void> {
   manager.register('levels', () => new LevelSelectScene());
   manager.register('level', (route) => (route.params.n === '2' ? new StackScene() : new Level1Scene()));
   manager.register('leaderboard', () => new LeaderboardScene());
+  manager.register('board', () => new BoardScene());
 
   mountToolbar(settings, {
     toggleSound: () => {

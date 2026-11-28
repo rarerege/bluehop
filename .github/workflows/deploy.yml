@@ -38,6 +38,8 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
           # Used by the "Scan to play" QR code
           VITE_PUBLIC_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          # Shared leaderboard API on Render (repository variable LEADERBOARD_URL; empty = board shows "not connected")
+          VITE_LEADERBOARD_URL: ${{ vars.LEADERBOARD_URL }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

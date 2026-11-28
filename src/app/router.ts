@@ -1,11 +1,11 @@
 /**
- * Hash router: #/menu, #/levels, #/level/1, #/level/2, #/leaderboard.
+ * Hash router: #/menu, #/levels, #/level/1, #/level/2, #/board (shared leaderboard), #/leaderboard (trophies).
  *
  * Hash routes work on GitHub Pages without any server rewrite rules.
  * `parseHash` is pure so it can be unit-tested; only `startRouter` touches `window`.
  */
 
-export type RouteName = 'menu' | 'levels' | 'level' | 'leaderboard';
+export type RouteName = 'menu' | 'levels' | 'level' | 'leaderboard' | 'board';
 
 export interface Route {
   name: RouteName;
@@ -26,6 +26,7 @@ const ROUTES: RouteDef[] = [
   { pattern: /^\/levels$/, name: 'levels' },
   { pattern: /^\/level\/([1-2])$/, name: 'level', keys: ['n'] },
   { pattern: /^\/leaderboard$/, name: 'leaderboard' },
+  { pattern: /^\/board$/, name: 'board' },
 ];
 
 export const MENU_ROUTE: Route = { name: 'menu', params: {}, path: '/menu' };

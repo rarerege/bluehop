@@ -23,7 +23,8 @@ Requires Node 20+ (developed on Node 24).
 ```bash
 npm install
 npm run dev        # http://localhost:5173 — also prints a Network URL for phones on the same Wi-Fi
-npm test           # Vitest (74 tests)
+npm run server     # leaderboard API on http://localhost:8787 (in-memory scores; run alongside dev)
+npm test           # Vitest (82 tests)
 npm run build      # type-check (tsc) + production build into dist/
 npm run preview    # serve the production build locally
 ```
@@ -42,8 +43,46 @@ QR code of the live address for classmates' phones.
 Import the repository in Vercel (the Vite preset needs no configuration) or upload `dist/` to any
 static host. Set `VITE_PUBLIC_URL` to the public address so the QR code points to it.
 
-No server, database or paid service is used. Progress and settings live in the browser's
+Settings, the remembered nickname and the per-device **Trophies** live in the browser's
 `localStorage` (and the game still works if storage is blocked).
+
+### Shared leaderboard (Render)
+
+Everyone who opens BlueHop sees the same live leaderboard: a top 5 on the main menu and a full
+**Leaderboard** screen (Overall = best Level 1 + best Level 2, plus a tab per level). Players type a
+nickname on a level's end card and press **Submit**.
+
+It is served by the small API in [`server/`](server) (Node, no framework) backed by **Render
+Postgres**:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/health` | health check / wake-up |
+| `GET /api/leaderboard` | the ranked board as JSON |
+| `GET /api/stream` | Server-Sent Events — a `board` event on every new score (live updates) |
+| `POST /api/scores` | `{ name, level, score, stars }` → saves it, returns the new rank |
+
+Rules enforced by the server: scores can only be **added** (never edited or deleted), each must be
+within the level's maximum (1350 / 1200), nicknames are cleaned and capped at 16 characters, and
+each IP can submit at most 20 times per 10 minutes. Only `https://rarerege.github.io` (and
+`localhost:5173` for development) may call it.
+
+**One-time setup:**
+
+1. In the Render dashboard: **New → Blueprint**, pick this repository, **Apply**. [`render.yaml`](render.yaml)
+   creates a free Postgres database (`bluehop-db`) and a free web service (`bluehop-leaderboard`).
+2. Copy the web service's URL (e.g. `https://bluehop-leaderboard.onrender.com`).
+3. In GitHub: **Settings → Secrets and variables → Actions → Variables**, add
+   `LEADERBOARD_URL` = that URL, then re-run the Pages deploy. (Without it the board says "not connected".)
+
+**Free-tier caveats:** the free web service sleeps after 15 minutes without visitors — the first
+visitor then waits up to a minute (the game shows "waking up the leaderboard server…" and pings it
+as soon as the page loads). A free Render Postgres database expires 30 days after creation unless
+upgraded. Scores are sent from the player's browser, so a determined player could submit a fake
+(but in-range) score.
+
+The server reads its database from **`LEADERBOARD_DATABASE_URL`** (not the common `DATABASE_URL`),
+so a machine-wide variable from another project can never point it at a different database.
 
 ---
 
@@ -85,11 +124,14 @@ src/
   game/
     level1/         Piconet level (Pixi canvas) — uses sim/piconet.ts and sim/setup.ts
     stack/          Stack Builder (DOM) — model.ts holds the layers, cards, hints and L2CAP maths
-    Backdrop.ts, fx.ts, MenuScene.ts, LevelSelectScene.ts, LeaderboardScene.ts (Trophies)
-  ui/         DOM overlay: theme, toolbar, modals, tutorial / pause / end cards, shortcuts
-  app/        scene manager, hash router, settings, progress, safe storage
+    BoardScene.ts   shared live Leaderboard; MenuScene.ts shows its top 5
+    Backdrop.ts, fx.ts, LevelSelectScene.ts, LeaderboardScene.ts (per-device Trophies)
+  ui/         DOM overlay: theme, toolbar, modals, tutorial / pause / end cards, leaderboard widgets
+  app/        scene manager, hash router, settings, progress, safe storage, leaderboardApi.ts
   audio/      procedural Web Audio sound effects and music (no audio files)
-  tests/      Vitest
+  tests/      Vitest (engine, levels, leaderboard rules + API end-to-end)
+server/       leaderboard API for Render: rules.js, store.js (Postgres / in-memory), app.js, index.js
+render.yaml   Render Blueprint: free web service + free Postgres
 ```
 
 **Rule:** the rules of each level live in pure, tested modules (`src/sim`, `src/game/stack/model.ts`,
@@ -103,7 +145,7 @@ capped at ~2.2 M device pixels (1080p projector renders at 1×, 60 fps).
 
 ### What the tests cover
 
-`npm test` runs 74 tests, including:
+`npm test` runs 82 tests, including:
 
 - channel frequencies (k = 0 → 2402 MHz, k = 78 → 2480 MHz); 1600 slots = 1 s; TDD even/odd slots;
   the multi-slot hop rule (3-slot packet on hop *i* → next packet on *i* + 3)
@@ -115,6 +157,9 @@ capped at ~2.2 M device pixels (1080p projector renders at 1×, 60 fps).
 - Stack Builder: every tower stands on Radio + Baseband; voice skips L2CAP (SCO); OBEX sits on RFCOMM,
   SDP / TCS / BNEP on L2CAP, PPP on RFCOMM; every wrong block has an explanation; CID 1 = signalling,
   CID 2 = connectionless; a 2,000-byte message (+4-byte L2CAP header) splits into 6 DH5 packets
+- leaderboard: the server's score limits equal the levels' real maximums; nickname cleaning; ranking
+  (best per level, case-insensitive players, ties to whoever was first); and an end-to-end API test
+  (submit, best-only, CORS, invalid scores rejected, rate limiting) against the in-memory store
 
 ---
 
